@@ -1,0 +1,151 @@
+; Entry point disassembly of GTA_SA.EXE starting at 0x824570
+00824570:  6a 60                     push 0x60
+00824572:  68 78 80 88 00            push 0x888078
+00824577:  e8 64 41 00 00            call 0x8286e0
+0082457c:  bf 94 00 00 00            mov edi, 0x94
+00824581:  8b c7                     mov eax, edi
+00824583:  e8 e8 da ff ff            call 0x822070
+00824588:  89 65 e8                  mov dword ptr [ebp - 0x18], esp
+0082458b:  8b f4                     mov esi, esp
+0082458d:  89 3e                     mov dword ptr [esi], edi
+0082458f:  56                        push esi
+00824590:  ff 15 44 81 85 00         call dword ptr [0x858144]
+00824596:  8b 4e 10                  mov ecx, dword ptr [esi + 0x10]
+00824599:  89 0d 08 ac c9 00         mov dword ptr [0xc9ac08], ecx
+0082459f:  8b 46 04                  mov eax, dword ptr [esi + 4]
+008245a2:  a3 14 ac c9 00            mov dword ptr [0xc9ac14], eax
+008245a7:  8b 56 08                  mov edx, dword ptr [esi + 8]
+008245aa:  89 15 18 ac c9 00         mov dword ptr [0xc9ac18], edx
+008245b0:  8b 76 0c                  mov esi, dword ptr [esi + 0xc]
+008245b3:  81 e6 ff 7f 00 00         and esi, 0x7fff
+008245b9:  89 35 0c ac c9 00         mov dword ptr [0xc9ac0c], esi
+008245bf:  83 f9 02                  cmp ecx, 2
+008245c2:  74 0c                     je 0x8245d0
+008245c4:  81 ce 00 80 00 00         or esi, 0x8000
+008245ca:  89 35 0c ac c9 00         mov dword ptr [0xc9ac0c], esi
+008245d0:  c1 e0 08                  shl eax, 8
+008245d3:  03 c2                     add eax, edx
+008245d5:  a3 10 ac c9 00            mov dword ptr [0xc9ac10], eax
+008245da:  33 f6                     xor esi, esi
+008245dc:  56                        push esi
+008245dd:  8b 3d 68 80 85 00         mov edi, dword ptr [0x858068]
+008245e3:  ff d7                     call edi
+008245e5:  66 81 38 4d 5a            cmp word ptr [eax], 0x5a4d
+008245ea:  75 1f                     jne 0x82460b
+008245ec:  8b 48 3c                  mov ecx, dword ptr [eax + 0x3c]
+008245ef:  03 c8                     add ecx, eax
+008245f1:  81 39 50 45 00 00         cmp dword ptr [ecx], 0x4550
+008245f7:  75 12                     jne 0x82460b
+008245f9:  0f b7 41 18               movzx eax, word ptr [ecx + 0x18]
+008245fd:  3d 0b 01 00 00            cmp eax, 0x10b
+00824602:  74 1f                     je 0x824623
+00824604:  3d 0b 02 00 00            cmp eax, 0x20b
+00824609:  74 05                     je 0x824610
+0082460b:  89 75 e4                  mov dword ptr [ebp - 0x1c], esi
+0082460e:  eb 27                     jmp 0x824637
+00824610:  83 b9 84 00 00 00 0e      cmp dword ptr [ecx + 0x84], 0xe
+00824617:  76 f2                     jbe 0x82460b
+00824619:  33 c0                     xor eax, eax
+0082461b:  39 b1 f8 00 00 00         cmp dword ptr [ecx + 0xf8], esi
+00824621:  eb 0e                     jmp 0x824631
+00824623:  83 79 74 0e               cmp dword ptr [ecx + 0x74], 0xe
+00824627:  76 e2                     jbe 0x82460b
+00824629:  33 c0                     xor eax, eax
+0082462b:  39 b1 e8 00 00 00         cmp dword ptr [ecx + 0xe8], esi
+00824631:  0f 95 c0                  setne al
+00824634:  89 45 e4                  mov dword ptr [ebp - 0x1c], eax
+00824637:  6a 01                     push 1
+00824639:  e8 33 7e 00 00            call 0x82c471
+0082463e:  59                        pop ecx
+0082463f:  85 c0                     test eax, eax
+00824641:  75 08                     jne 0x82464b
+00824643:  6a 1c                     push 0x1c
+00824645:  e8 ac fe ff ff            call 0x8244f6
+0082464a:  59                        pop ecx
+0082464b:  e8 d5 36 00 00            call 0x827d25
+00824650:  85 c0                     test eax, eax
+00824652:  75 08                     jne 0x82465c
+00824654:  6a 10                     push 0x10
+00824656:  e8 9b fe ff ff            call 0x8244f6
+0082465b:  59                        pop ecx
+0082465c:  e8 79 78 00 00            call 0x82beda
+00824661:  89 75 fc                  mov dword ptr [ebp - 4], esi
+00824664:  e8 50 7a 00 00            call 0x82c0b9
+00824669:  85 c0                     test eax, eax
+0082466b:  7d 08                     jge 0x824675
+0082466d:  6a 1b                     push 0x1b
+0082466f:  e8 5d fe ff ff            call 0x8244d1
+00824674:  59                        pop ecx
+00824675:  ff 15 48 81 85 00         call dword ptr [0x858148]
+0082467b:  a3 14 c4 c9 00            mov dword ptr [0xc9c414], eax
+00824680:  e8 43 95 00 00            call 0x82dbc8
+00824685:  a3 50 ac c9 00            mov dword ptr [0xc9ac50], eax
+0082468a:  e8 97 94 00 00            call 0x82db26
+0082468f:  85 c0                     test eax, eax
+00824691:  7d 08                     jge 0x82469b
+00824693:  6a 08                     push 8
+00824695:  e8 37 fe ff ff            call 0x8244d1
+0082469a:  59                        pop ecx
+0082469b:  e8 53 92 00 00            call 0x82d8f3
+008246a0:  85 c0                     test eax, eax
+008246a2:  7d 08                     jge 0x8246ac
+008246a4:  6a 09                     push 9
+008246a6:  e8 26 fe ff ff            call 0x8244d1
+008246ab:  59                        pop ecx
+008246ac:  e8 c5 f4 ff ff            call 0x823b76
+008246b1:  89 45 e0                  mov dword ptr [ebp - 0x20], eax
+008246b4:  3b c6                     cmp eax, esi
+008246b6:  74 07                     je 0x8246bf
+008246b8:  50                        push eax
+008246b9:  e8 13 fe ff ff            call 0x8244d1
+008246be:  59                        pop ecx
+008246bf:  89 75 c8                  mov dword ptr [ebp - 0x38], esi
+008246c2:  8d 45 9c                  lea eax, [ebp - 0x64]
+008246c5:  50                        push eax
+008246c6:  ff 15 f0 81 85 00         call dword ptr [0x8581f0]
+008246cc:  e8 b9 91 00 00            call 0x82d88a
+008246d1:  89 45 98                  mov dword ptr [ebp - 0x68], eax
+008246d4:  f6 45 c8 01               test byte ptr [ebp - 0x38], 1
+008246d8:  74 06                     je 0x8246e0
+008246da:  0f b7 45 cc               movzx eax, word ptr [ebp - 0x34]
+008246de:  eb 03                     jmp 0x8246e3
+008246e0:  6a 0a                     push 0xa
+008246e2:  58                        pop eax
+008246e3:  50                        push eax
+008246e4:  ff 75 98                  push dword ptr [ebp - 0x68]
+008246e7:  56                        push esi
+008246e8:  56                        push esi
+008246e9:  ff d7                     call edi
+008246eb:  50                        push eax
+008246ec:  e8 1f 40 f2 ff            call 0x748710
+008246f1:  8b f8                     mov edi, eax
+008246f3:  89 7d 94                  mov dword ptr [ebp - 0x6c], edi
+008246f6:  39 75 e4                  cmp dword ptr [ebp - 0x1c], esi
+008246f9:  75 06                     jne 0x824701
+008246fb:  57                        push edi
+008246fc:  e8 ad f5 ff ff            call 0x823cae
+00824701:  e8 ca f5 ff ff            call 0x823cd0
+00824706:  eb 2b                     jmp 0x824733
+00824708:  8b 45 ec                  mov eax, dword ptr [ebp - 0x14]
+0082470b:  8b 08                     mov ecx, dword ptr [eax]
+0082470d:  8b 09                     mov ecx, dword ptr [ecx]
+0082470f:  89 4d 90                  mov dword ptr [ebp - 0x70], ecx
+00824712:  50                        push eax
+00824713:  51                        push ecx
+00824714:  e8 0d 90 00 00            call 0x82d726
+00824719:  59                        pop ecx
+0082471a:  59                        pop ecx
+0082471b:  c3                        ret 
+0082471c:  8b 65 e8                  mov esp, dword ptr [ebp - 0x18]
+0082471f:  8b 7d 90                  mov edi, dword ptr [ebp - 0x70]
+00824722:  83 7d e4 00               cmp dword ptr [ebp - 0x1c], 0
+00824726:  75 06                     jne 0x82472e
+00824728:  57                        push edi
+00824729:  e8 91 f5 ff ff            call 0x823cbf
+0082472e:  e8 ac f5 ff ff            call 0x823cdf
+00824733:  83 4d fc ff               or dword ptr [ebp - 4], 0xffffffff
+00824737:  8b c7                     mov eax, edi
+00824739:  8d 65 84                  lea esp, [ebp - 0x7c]
+0082473c:  e8 da 3f 00 00            call 0x82871b
+00824741:  c3                        ret 
+00824742:  cc                        int3 

@@ -1,0 +1,27 @@
+# Build artifacts & dependencies
+build-native/
+build-wasm/
+web/node_modules/
+web/dist/
+web/stream-preload-blocks.json
+workspace-manifest.json
+.DS_Store
+
+# Never commit copyrighted game binaries or assets
+*.exe
+*.EXE
+*.img
+*.IMG
+*.txd
+*.TXD
+*.dff
+*.DFF
+*.col
+*.COL
+*.gxt
+*.GXT
+*.iso
+*.ISO
+
+# Keep our compiled C runtime WebAssembly module tracked
+!web/public/wasm/gtasa_rt_web.wasm
