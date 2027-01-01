@@ -5,6 +5,12 @@ import { createAssetChannel } from './workers/asset-protocol';
 import { normalizeGamePath } from './workers/path-normalizer';
 import { AudioHost } from './audio/audio-host';
 import { listSaveFiles, requestPersistence, SaveStorageStatus } from './storage/save-manager';
+import {
+  extractInstallerToOpfs,
+  hasExtractedInOpfs,
+  isInstallShieldInstaller,
+  loadExtractedFromOpfs,
+} from './storage/installshield-cab';
 import type { GtaWasmModule } from './wasm/gtasa_rt_web.js';
 
 interface MountedFile {
@@ -58,6 +64,13 @@ export function App() {
   const rendererRef = useRef<D3D9FfpWebGL2Renderer | null>(null);
   const mouseButtonsRef = useRef<number>(0);
   const [wasmRunning, setWasmRunning] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recChunksRef = useRef<Blob[]>([]);
+  const [installerDetected, setInstallerDetected] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [extractText, setExtractText] = useState('');
+  const [hasOpfsGame, setHasOpfsGame] = useState(false);
   const [wasmStats, setWasmStats] = useState<string>('Idle');
   const [logs, setLogs] = useState<string[]>([
     `Host started | crossOriginIsolated=${String(self.crossOriginIsolated === true)}`,
@@ -124,6 +137,9 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    void hasExtractedInOpfs().then((ok) => {
+      if (!cancelled) setHasOpfsGame(ok);
+    });
 
     return () => {
       cancelled = true;
@@ -188,9 +204,57 @@ export function App() {
     for (const f of files) bytes += f.file.size;
     setFileCount(files.length);
     setTotalMb(bytes / (1024 * 1024));
+    const isInstaller = isInstallShieldInstaller(files);
+    setInstallerDetected(isInstaller);
     appendLog(
       `Mounted ${files.length} files (${(bytes / 1048576).toFixed(1)} MiB), gta_sa.exe=${Boolean(exeEntry)}`,
     );
+    if (isInstaller) {
+      appendLog(
+        "InstallShield DVD installer detected! Click 'Extract Installer (CAB → OPFS)' to unpack game files locally.",
+      );
+    }
+  };
+
+  const handleExtractInstaller = async () => {
+    if (extracting) return;
+    setExtracting(true);
+    setExtractText('Starting extraction...');
+    appendLog('Extracting essential GTA:SA files from InstallShield CAB archives into OPFS...');
+    try {
+      const extracted = await extractInstallerToOpfs(mountedFilesRef.current, (p) => {
+        const mb = (p.bytesWritten / 1048576).toFixed(1);
+        setExtractText(`Extracting ${p.currentFile} (${p.doneFiles}/${p.totalFiles}, ${mb} MiB)`);
+      });
+      setExtractText(`Extracted ${extracted.length} files to OPFS`);
+      setHasOpfsGame(true);
+      mountFiles(extracted);
+      appendLog(
+        `Extraction complete (${extracted.length} files saved to OPFS). Click 'Boot GTA_SA.EXE (Wasm)' to play!`,
+      );
+    } catch (err) {
+      const msg = String(err);
+      setExtractText(`Error: ${msg}`);
+      appendLog(`Installer extraction failed: ${msg}`);
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  const handleLoadOpfsGame = async () => {
+    if (extracting) return;
+    try {
+      const extracted = await loadExtractedFromOpfs();
+      if (extracted.length === 0) {
+        appendLog('No extracted game found in OPFS yet.');
+        setHasOpfsGame(false);
+        return;
+      }
+      mountFiles(extracted);
+      appendLog(`Loaded ${extracted.length} extracted files from OPFS. Click 'Boot GTA_SA.EXE (Wasm)' to play!`);
+    } catch (err) {
+      appendLog(`OPFS load failed: ${String(err)}`);
+    }
   };
 
   const handleBootWasm = async () => {
@@ -315,6 +379,50 @@ export function App() {
 
   const handleSkipCutscene = () => {
     wasmWorkerRef.current?.postMessage({ type: 'skipCutscene' });
+  };
+
+  const handleToggleRecord = () => {
+    if (recording && recorderRef.current) {
+      recorderRef.current.stop();
+      return;
+    }
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      appendLog('Canvas not ready for recording.');
+      return;
+    }
+    try {
+      const stream = canvas.captureStream(30);
+      const mimeType =
+        ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) =>
+          typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t),
+        ) || 'video/webm';
+      recChunksRef.current = [];
+      const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000 });
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunksRef.current.push(ev.data);
+      };
+      rec.onstop = () => {
+        const blob = new Blob(recChunksRef.current, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gtasa_gameplay.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+        appendLog(`Saved gtasa_gameplay.webm (${(blob.size / 1048576).toFixed(2)} MiB, ${mimeType})`);
+        setRecording(false);
+        recorderRef.current = null;
+      };
+      rec.start(250);
+      recorderRef.current = rec;
+      setRecording(true);
+      appendLog(`Recording gameplay video (${mimeType}, 30 FPS)...`);
+    } catch (err) {
+      appendLog(`Recording failed: ${String(err)}`);
+    }
   };
 
   const handleRunD3d9Scene = async () => {
@@ -482,6 +590,7 @@ export function App() {
             <button onClick={handleSkipCutscene} disabled={!wasmRunning}>Skip Cutscene (Space)</button>
             <button onClick={handleWalkForward} disabled={!wasmRunning}>Walk Forward (W)</button>
             <button onClick={stopWasm} disabled={!wasmRunning}>Stop Wasm</button>
+            <button onClick={handleToggleRecord}>{recording ? 'Stop & Save Video' : 'Record Video'}</button>
             <button onClick={() => void handleRunD3d9Scene()}>Run Wasm D3D9 FFP Scene</button>
           </div>
         </div>
@@ -499,11 +608,20 @@ export function App() {
                 onChange={handleFallbackFiles}
               />
             </label>
+            <button onClick={() => void handleExtractInstaller()} disabled={!installerDetected || extracting}>
+              {extracting ? 'Extracting...' : 'Extract Installer (CAB → OPFS)'}
+            </button>
+            <button onClick={() => void handleLoadOpfsGame()} disabled={!hasOpfsGame || extracting}>
+              Load Extracted (OPFS)
+            </button>
             <button onClick={handleBenchmark} disabled={fileCount === 0}>
               Benchmark Worker
             </button>
             <button onClick={() => void handlePersist()}>Persist OPFS</button>
           </div>
+          {extractText && (
+            <div style={{ fontSize: '0.85rem', color: '#8b949e', margin: '0.4rem 0' }}>{extractText}</div>
+          )}
 
           <div className="stats">
             <div className="stat">
