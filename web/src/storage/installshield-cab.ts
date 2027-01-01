@@ -213,8 +213,7 @@ export function isInstallShieldInstaller(files: MountedGameFile[]): boolean {
 export async function inflateRawChunk(chunk: Uint8Array): Promise<Uint8Array> {
   const ds = new DecompressionStream('deflate-raw');
   const writer = ds.writable.getWriter();
-  const ab = chunk.slice().buffer;
-  const writePromise = writer.write(ab).then(() => writer.close());
+  const writePromise = writer.write(chunk.slice()).then(() => writer.close());
   const reader = ds.readable.getReader();
   const parts: Uint8Array[] = [];
   let total = 0;

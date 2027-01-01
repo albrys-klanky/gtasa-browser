@@ -429,15 +429,22 @@ self.onmessage = async (ev: MessageEvent) => {
         const exeEntry = m.mountedFiles.find((f) => normRelPath(f.path).endsWith('gta_sa.exe'));
         if (!exeEntry) throw new Error('No gta_sa.exe found in mounted folder');
         exeBytes = new Uint8Array(await exeEntry.file.arrayBuffer());
+        let hasStreamAa = false;
         for (const mf of m.mountedFiles) {
           const norm = normRelPath(mf.path);
           if (norm.endsWith('.exe')) continue;
+          if (norm === 'audio/streams/aa') hasStreamAa = true;
           if (mf.file.size <= 8 * 1024 * 1024) {
             registerVfs(mod, rt, norm, new Uint8Array(await mf.file.arrayBuffer()));
             vfsCount++;
           } else {
             streamFiles.set(norm, mf.file);
           }
+        }
+        if (!hasStreamAa) {
+          registerVfs(mod, rt, 'audio/streams/aa', new Uint8Array(65536));
+          vfsCount++;
+          postLog('Registered synthetic 64 KiB fallback for missing audio/streams/aa');
         }
         postLog(`Mounted ${vfsCount} VFS files + ${streamFiles.size} streamed files`);
       } else {
