@@ -51,32 +51,6 @@ export class CanvasHost {
   }
 
   async init(): Promise<GpuStatus> {
-    const nav = navigator as Navigator & {
-      gpu?: {
-        requestAdapter: () => Promise<{
-          requestDevice: () => Promise<unknown>;
-          info?: { description?: string; vendor?: string; architecture?: string };
-        } | null>;
-      };
-    };
-
-    if (nav.gpu) {
-      try {
-        const adapter = await nav.gpu.requestAdapter();
-        if (adapter) {
-          this.gpuDevice = await adapter.requestDevice();
-          this.backend = 'webgpu';
-          const info = adapter.info;
-          this.adapterInfo =
-            [info?.vendor, info?.architecture, info?.description].filter(Boolean).join(' ') ||
-            'WebGPU Adapter';
-          return this.getStatus();
-        }
-      } catch {
-        // Fall through to WebGL2
-      }
-    }
-
     const gl = this.canvas.getContext('webgl2', {
       alpha: false,
       antialias: false,
@@ -95,7 +69,7 @@ export class CanvasHost {
       this.initWebGL2TestPipeline(gl);
     } else {
       this.backend = 'none';
-      this.adapterInfo = 'No WebGPU or WebGL2 context available';
+      this.adapterInfo = 'No WebGL2 context available';
     }
     return this.getStatus();
   }

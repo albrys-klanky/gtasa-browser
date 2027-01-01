@@ -394,6 +394,7 @@ export async function extractInstallerToOpfs(
 
   let hdrFile: File | null = null;
   let externalExe: File | null = null;
+  let looseStreamAa: File | null = null;
   const volumes = new Map<number, File>();
 
   for (const mf of mountedFiles) {
@@ -404,7 +405,9 @@ export async function extractInstallerToOpfs(
     else if (base === 'data2.cab') volumes.set(2, mf.file);
     else if (base === 'data3.cab') volumes.set(3, mf.file);
     else if (base === 'data4.cab') volumes.set(4, mf.file);
-    else if (base === 'gta_sa.exe' && mf.file.size > 1_000_000) {
+    else if (norm === 'audio/streams/aa' || norm.endsWith('/audio/streams/aa')) {
+      looseStreamAa = mf.file;
+    } else if (base === 'gta_sa.exe' && mf.file.size > 1_000_000) {
       // Prefer unpacked HOODLUM/gta_sa.exe when present
       if (!externalExe || norm.includes('hoodlum')) externalExe = mf.file;
     }
@@ -415,7 +418,7 @@ export async function extractInstallerToOpfs(
 
   const allEntries = parseInstallShieldHeader(await hdrFile.arrayBuffer());
   const selected = allEntries.filter((e) => shouldExtractEntry(e, Boolean(externalExe)));
-  const totalFiles = selected.length + (externalExe ? 1 : 0);
+  const totalFiles = selected.length + (externalExe ? 1 : 0) + (looseStreamAa ? 1 : 0);
   let doneFiles = 0;
   let bytesWritten = 0;
 
@@ -426,6 +429,16 @@ export async function extractInstallerToOpfs(
     await writable.write(exeBytes);
     await writable.close();
     bytesWritten += exeBytes.byteLength;
+    doneFiles++;
+  }
+
+  if (looseStreamAa) {
+    onProgress?.({ doneFiles, totalFiles, currentFile: 'audio/streams/aa', bytesWritten });
+    const writable = await openOpfsFileWritable(opfsDir, 'audio/streams/aa');
+    const aaBytes = new Uint8Array(await looseStreamAa.arrayBuffer());
+    await writable.write(aaBytes);
+    await writable.close();
+    bytesWritten += aaBytes.byteLength;
     doneFiles++;
   }
 

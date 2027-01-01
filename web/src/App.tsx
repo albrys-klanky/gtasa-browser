@@ -264,6 +264,8 @@ export function App() {
       rendererRef.current = new D3D9FfpWebGL2Renderer(gl);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    } else {
+      appendLog('ERROR: WebGL2 context unavailable — cannot render D3D9 frames.');
     }
     hostRef.current?.setFrameCallback(() => {
       // Frames are driven by transferred command buffers from wasm-worker.ts
