@@ -401,7 +401,9 @@ self.onmessage = async (ev: MessageEvent) => {
       }
       if (!wasmMod) {
         self.postMessage({ type: 'status', text: 'Loading Wasm...' });
-        wasmMod = await createGtaWasm({ locateFile: (path: string) => `/wasm/${path}` });
+        wasmMod = await createGtaWasm({
+          locateFile: (path: string) => new URL(`${import.meta.env.BASE_URL}wasm/${path}`, self.location.origin).href,
+        });
       }
       if (!wasmRt) {
         wasmRt = wasmMod._gtasa_create();

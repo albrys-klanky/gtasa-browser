@@ -66,7 +66,7 @@ export function App() {
   const getWasmModule = async (): Promise<{ mod: GtaWasmModule; rt: number }> => {
     if (!wasmModRef.current) {
       const { default: factory } = await import('./wasm/gtasa_rt_web.js');
-      wasmModRef.current = await factory({ locateFile: (path: string) => `/wasm/${path}` });
+      wasmModRef.current = await factory({ locateFile: (path: string) => `${import.meta.env.BASE_URL}wasm/${path}` });
     }
     const mod = wasmModRef.current;
     if (!wasmRtRef.current) {

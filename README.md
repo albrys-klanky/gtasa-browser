@@ -1,5 +1,7 @@
 # GTA: San Andreas — Browser Host (WebAssembly + WebGL2)
 
+**Live (GitHub Pages)**: https://albrys-klanky.github.io/gtasa-browser/
+
 Запуск немодифицированного `GTA_SA.EXE` (PC v1.0 US) в браузере с использованием WebAssembly-рантайма (x86-интерпретатор + статическая рекомпиляция + Win32/D3D9/DirectSound/DirectInput/vorbisfile шимы) и рендерера D3D9 FFP → WebGL2.
 
 > В репозитории **нет** файлов самой игры (`GTA_SA.EXE`, архивов `.img`, текстур и т. д.). Игра читается напрямую с вашего локального диска через браузер (File System Access API / `<input webkitdirectory>`) — файлы никуда не загружаются.
